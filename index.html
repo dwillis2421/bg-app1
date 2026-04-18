@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="B&G">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Blood &amp; Guts</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --bg3: #1e1e1e;
+  --bg4: #282828;
+  --accent: #c8ff00;
+  --accent-dim: #8aaf00;
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --border: #2a2a2a;
+  --red: #ff4444;
+  --pr: #c8ff00;
+  --safe: env(safe-area-inset-top, 0px);
+  --safeb: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow: hidden; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* HEADER */
+.header {
+  background: var(--bg);
+  padding: calc(var(--safe) + 14px) 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  line-height: 1;
+}
+.header-sub {
+  font-size: 11px;
+  color: var(--text2);
+  letter-spacing: 0.05em;
+  margin-top: 1px;
+}
+.streak-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.streak-fire { font-size: 16px; }
+.streak-num { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--accent); line-height: 1; }
+.streak-lbl { font-size: 10px; color: var(--text2); line-height: 1; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  display: flex;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safeb);
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 0;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text3);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  transition: color 0.15s;
+}
+.nav-item.active { color: var(--accent); }
+.nav-icon { font-size: 20px; line-height: 1; }
+
+/* MAIN SCROLL AREA */
+.main { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+
+/* SCREENS */
+.screen { display: none; padding: 16px 16px calc(16px + var(--safeb)); }
+.screen.active { display: block; }
+
+/* DAY SELECTOR */
+.day-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.day-tab {
+  padding: 8px 4px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg2);
+  color: var(--text2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.day-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(200,255,0,0.07);
+}
+
+/* EXERCISE CARD */
+.ex-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.ex-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ex-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+  flex: 1;
+}
+.ex-target {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.wu-badge {
+  font-size: 10px;
+  background: rgba(200,255,0,0.1);
+  color: var(--accent-dim);
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: 1px solid rgba(200,255,0,0.2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ex-body { padding: 10px 14px 12px; }
+
+/* SET ROW */
+.col-headers {
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr 36px;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.col-hdr {
+  font-size: 10px;
+  color: var(--text3);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.set-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr 36px;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+.set-tag {
+  font-size: 11px;
+  color: var(--text3);
+  text-align: center;
+  font-weight: 500;
+}
+.set-input {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: center;
+  padding: 8px 4px;
+  width: 100%;
+  -webkit-appearance: none;
+}
+.set-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.set-input.pr-beat {
+  border-color: var(--pr);
+  background: rgba(200,255,0,0.08);
+  color: var(--pr);
+}
+.tick-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.tick-btn.done { background: var(--accent); border-color: var(--accent); }
+.tick-btn svg { width: 14px; height: 14px; }
+
+.prev-row {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 10px;
+  padding-left: 34px;
+}
+.pr-label {
+  display: inline-block;
+  background: rgba(200,255,0,0.15);
+  color: var(--accent);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+  font-weight: 500;
+}
+
+/* MYO SECTION */
+.myo-section { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+.myo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.myo-title {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.myo-prev {
+  font-size: 10px;
+  color: var(--text3);
+}
+.myo-sets-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.myo-input {
+  width: 48px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  text-align: center;
+  padding: 7px 4px;
+  -webkit-appearance: none;
+}
+.myo-input:focus { outline: none; border-color: rgba(200,255,0,0.5); }
+.myo-add-btn, .myo-rm-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* SAVE BTN */
+.save-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.15s;
+}
+.save-btn:active { opacity: 0.85; }
+
+/* STREAK SCREEN */
+.streak-screen-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.streak-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.week-dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--bg2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 10px;
+  color: var(--text3);
+  gap: 2px;
+}
+.week-dot.hit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a0a0a;
+  font-weight: 500;
+}
+.week-dot .wk-num { font-size: 9px; }
+.week-dot .wk-icon { font-size: 14px; line-height: 1; }
+.streak-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.sstat {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.sstat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--accent);
+  line-height: 1;
+}
+.sstat-lbl { font-size: 10px; color: var(--text2); margin-top: 2px; }
+.streak-tip {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.streak-tip strong { color: var(--text); font-weight: 500; }
+
+/* HISTORY SCREEN */
+.hist-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.hist-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.hist-day-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--text);
+  letter-spacing: 1px;
+}
+.hist-date { font-size: 11px; color: var(--text2); }
+.hist-ex-row {
+  font-size: 12px;
+  color: var(--text2);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+.hist-ex-row:last-child { border-bottom: none; }
+.hist-ex-name { flex: 1; color: var(--text2); }
+.hist-ex-data { color: var(--text); font-weight: 500; text-align: right; }
+.hist-myo { color: var(--accent-dim); font-size: 11px; }
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text3);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: calc(70px + var(--safeb) + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--accent);
+  color: #0a0a0a;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: all 0.25s;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* PR POP */
+@keyframes prPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.pr-beat { animation: prPop 0.3s ease; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Blood &amp; Guts</div>
+    <div class="header-sub">DORIAN YATES METHOD</div>
+  </div>
+  <div class="streak-pill" onclick="showScreen('streak')">
+    <span class="streak-fire">&#9889;</span>
+    <div>
+      <div class="streak-num" id="header-streak">0</div>
+      <div class="streak-lbl">WEEK STREAK</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- LOG SCREEN -->
+  <div class="screen active" id="screen-log">
+    <div class="day-tabs" id="day-tabs"></div>
+    <div id="exercise-area"></div>
+    <button class="save-btn" onclick="saveWorkout()">SAVE WORKOUT</button>
+    <div style="height:8px;"></div>
+  </div>
+
+  <!-- STREAK SCREEN -->
+  <div class="screen" id="screen-streak">
+    <div class="streak-screen-title">Week Streak</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">Tap a week to mark it complete — hit your 4 sessions that week.</p>
+    <div class="streak-stats">
+      <div class="sstat"><div class="sstat-val" id="st-hit">0</div><div class="sstat-lbl">Weeks hit</div></div>
+      <div class="sstat"><div class="sstat-val" id="st-streak">0</div><div class="sstat-lbl">Current streak</div></div>
+      <div class="sstat"><div class="sstat-val" id="st-pct">0%</div><div class="sstat-lbl">Consistency</div></div>
+    </div>
+    <div class="streak-grid" id="streak-grid"></div>
+    <div class="streak-tip">
+      <strong>The consistency edge:</strong> Dorian trained 4 days a week, every week, for years. Streaks aren't vanity — they're the mechanism. Even a bad session beats skipping. On low-motivation days, just show up and do one set.
+    </div>
+  </div>
+
+  <!-- HISTORY SCREEN -->
+  <div class="screen" id="screen-history">
+    <div id="history-area"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showScreen('log')" id="nav-log">
+    <span class="nav-icon">&#9999;&#65039;</span>
+    <span>Log</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('streak')" id="nav-streak">
+    <span class="nav-icon">&#9889;</span>
+    <span>Streak</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('history')" id="nav-history">
+    <span class="nav-icon">&#128196;</span>
+    <span>History</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAN = [
+  { day: 'Push', exercises: [
+    { name: 'Hammer strength chest press', target: '8–10 reps', wu: 2 },
+    { name: 'Incline dumbbell press', target: '8–10 reps', wu: 1 },
+    { name: 'Cable crossover / pec deck', target: '10–12 reps', wu: 1 },
+    { name: 'Shoulder press', target: '8–10 reps', wu: 1 },
+    { name: 'Cable lateral raise', target: '12–15 reps', wu: 0 },
+    { name: 'Overhead cable tricep ext.', target: '10–12 reps', wu: 1 },
+  ]},
+  { day: 'Pull', exercises: [
+    { name: 'Cable pulldown', target: '8–10 reps', wu: 2 },
+    { name: 'Barbell / dumbbell row', target: '8–10 reps', wu: 1 },
+    { name: 'Seated cable row', target: '10–12 reps', wu: 0 },
+    { name: 'Rear delt fly', target: '12–15 reps', wu: 0 },
+    { name: 'EZ bar / cable curl', target: '10–12 reps', wu: 1 },
+  ]},
+  { day: 'Legs', exercises: [
+    { name: 'Leg press', target: '10–12 reps', wu: 2 },
+    { name: 'Hack squat', target: '10–12 reps', wu: 1 },
+    { name: 'Romanian deadlift', target: '10–12 reps', wu: 1 },
+    { name: 'Leg curl', target: '10–12 reps', wu: 0 },
+    { name: 'Leg extension', target: '12–15 reps', wu: 0 },
+    { name: 'Calf raise', target: '15–20 reps', wu: 0 },
+  ]},
+  { day: 'Full Body', exercises: [
+    { name: 'Deadlift', target: '6–8 reps', wu: 2 },
+    { name: 'Weighted dip / close-grip bench', target: '8–10 reps', wu: 1 },
+    { name: 'Pull-up / assisted pull-up', target: 'max or 8–10', wu: 0 },
+    { name: 'Hip thrust', target: '10–12 reps', wu: 0 },
+    { name: 'Cable crunch / ab wheel', target: '15 reps', wu: 0 },
+  ]},
+];
+
+let currentDay = 0;
+let myoSets = {}; // ei -> array of rep values
+
+// --- STORAGE ---
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('bg_hist') || '[]'); } catch(e) { return []; }
+}
+function setHistory(h) {
+  try { localStorage.setItem('bg_hist', JSON.stringify(h)); } catch(e) {}
+}
+function getWeeks() {
+  try { return JSON.parse(localStorage.getItem('bg_weeks') || JSON.stringify(Array(16).fill(false))); } catch(e) { return Array(16).fill(false); }
+}
+function setWeeks(w) {
+  try { localStorage.setItem('bg_weeks', JSON.stringify(w)); } catch(e) {}
+}
+function getLastSession(dayIdx) {
+  const h = getHistory();
+  const sessions = h.filter(s => s.dayIdx === dayIdx);
+  return sessions.length ? sessions[sessions.length - 1] : null;
+}
+
+// --- NAV ---
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + id).classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'streak') renderStreak();
+}
+
+// --- DAY TABS ---
+function buildDayTabs() {
+  const c = document.getElementById('day-tabs');
+  c.innerHTML = PLAN.map((d, i) => `
+    <button class="day-tab${i===currentDay?' active':''}" onclick="selectDay(${i})">${d.day}</button>
+  `).join('');
+}
+
+function selectDay(idx) {
+  currentDay = idx;
+  myoSets = {};
+  buildDayTabs();
+  renderExercises();
+}
+
+// --- EXERCISES ---
+function renderExercises() {
+  const area = document.getElementById('exercise-area');
+  const day = PLAN[currentDay];
+  const last = getLastSession(currentDay);
+
+  area.innerHTML = day.exercises.map((ex, ei) => {
+    const lastEx = last ? last.exercises[ei] : null;
+    const prevW = lastEx ? lastEx.weight : null;
+    const prevR = lastEx ? lastEx.reps : null;
+    const prevMyo = lastEx && lastEx.myoReps && lastEx.myoReps.length ? lastEx.myoReps.join(', ') : null;
+
+    const wuBadge = ex.wu > 0 ? `<span class="wu-badge">${ex.wu} warm-up${ex.wu>1?'s':''}</span>` : '';
+    const prevText = (prevW || prevR) ? `Prev: ${prevW ? prevW+'kg' : '—'} × ${prevR || '—'} reps` : 'No previous data';
+
+    const myoCount = myoSets[ei] ? myoSets[ei].length : 0;
+    const myoInputs = (myoSets[ei] || []).map((v, mi) => `
+      <input class="myo-input" type="number" inputmode="numeric" placeholder="reps"
+        value="${v}" id="myo-${ei}-${mi}"
+        onchange="updateMyo(${ei},${mi},this.value)">
+    `).join('');
+
+    return `
+    <div class="ex-card" id="excard-${ei}">
+      <div class="ex-header">
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-target">Working set: ${ex.target}</div>
+        </div>
+        ${wuBadge}
+      </div>
+      <div class="ex-body">
+        <div class="col-headers">
+          <div class="col-hdr"></div>
+          <div class="col-hdr">KG</div>
+          <div class="col-hdr">REPS</div>
+          <div class="col-hdr"></div>
+        </div>
+        <div class="set-row">
+          <div class="set-tag">WS</div>
+          <input class="set-input" type="number" inputmode="decimal" step="0.5"
+            placeholder="${prevW !== null ? prevW : 'kg'}" id="w-${ei}"
+            onchange="checkPR(${ei})">
+          <input class="set-input" type="number" inputmode="numeric"
+            placeholder="${prevR !== null ? prevR : 'reps'}" id="r-${ei}"
+            onchange="checkPR(${ei})">
+          <button class="tick-btn" id="tick-${ei}" onclick="toggleTick(${ei})">
+            <svg viewBox="0 0 14 14" fill="none"><polyline id="tick-poly-${ei}" points="2,7 6,11 12,3" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="prev-row" id="prev-${ei}">${prevText}${prevMyo ? ` &nbsp;|&nbsp; Myo: <span class="hist-myo">${prevMyo}</span>` : ''}</div>
+
+        <div class="myo-section">
+          <div class="myo-header">
+            <span class="myo-title">MYO-REP SETS</span>
+            <span class="myo-prev" id="myo-prev-${ei}">${prevMyo ? 'Last: '+prevMyo : 'None last session'}</span>
+          </div>
+          <div class="myo-sets-row" id="myo-row-${ei}">
+            ${myoInputs}
+            <button class="myo-add-btn" onclick="addMyo(${ei})">+</button>
+            ${myoCount > 0 ? `<button class="myo-rm-btn" onclick="removeMyo(${ei})">−</button>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTick(ei) {
+  const btn = document.getElementById('tick-'+ei);
+  const poly = document.getElementById('tick-poly-'+ei);
+  btn.classList.toggle('done');
+  poly.setAttribute('stroke', btn.classList.contains('done') ? '#0a0a0a' : '#555');
+}
+
+function checkPR(ei) {
+  const last = getLastSession(currentDay);
+  if (!last) return;
+  const lastEx = last.exercises[ei];
+  if (!lastEx) return;
+  const wEl = document.getElementById('w-'+ei);
+  const rEl = document.getElementById('r-'+ei);
+  const w = parseFloat(wEl.value);
+  const r = parseInt(rEl.value);
+  const prevW = parseFloat(lastEx.weight);
+  const prevR = parseInt(lastEx.reps);
+  const isPR = (w > prevW) || (w === prevW && r > prevR);
+  [wEl, rEl].forEach(el => {
+    el.classList.toggle('pr-beat', !!(isPR && wEl.value && rEl.value));
+  });
+  const prevRow = document.getElementById('prev-'+ei);
+  const base = `Prev: ${lastEx.weight ? lastEx.weight+'kg' : '—'} × ${lastEx.reps || '—'} reps`;
+  const myoPrev = lastEx.myoReps && lastEx.myoReps.length ? ` &nbsp;|&nbsp; Myo: <span class="hist-myo">${lastEx.myoReps.join(', ')}</span>` : '';
+  const prTag = isPR && wEl.value && rEl.value ? '<span class="pr-label">NEW PR</span>' : '';
+  prevRow.innerHTML = base + myoPrev + prTag;
+}
+
+function addMyo(ei) {
+  if (!myoSets[ei]) myoSets[ei] = [];
+  myoSets[ei].push('');
+  refreshMyo(ei);
+}
+
+function removeMyo(ei) {
+  if (myoSets[ei] && myoSets[ei].length > 0) {
+    myoSets[ei].pop();
+    refreshMyo(ei);
+  }
+}
+
+function updateMyo(ei, mi, val) {
+  if (!myoSets[ei]) myoSets[ei] = [];
+  myoSets[ei][mi] = val;
+}
+
+function refreshMyo(ei) {
+  const row = document.getElementById('myo-row-'+ei);
+  const count = myoSets[ei] ? myoSets[ei].length : 0;
+  const inputs = (myoSets[ei] || []).map((v, mi) => `
+    <input class="myo-input" type="number" inputmode="numeric" placeholder="reps"
+      value="${v}" id="myo-${ei}-${mi}"
+      onchange="updateMyo(${ei},${mi},this.value)">
+  `).join('');
+  row.innerHTML = inputs
+    + `<button class="myo-add-btn" onclick="addMyo(${ei})">+</button>`
+    + (count > 0 ? `<button class="myo-rm-btn" onclick="removeMyo(${ei})">−</button>` : '');
+}
+
+// --- SAVE ---
+function saveWorkout() {
+  const day = PLAN[currentDay];
+  // sync myo values from DOM
+  day.exercises.forEach((ex, ei) => {
+    if (myoSets[ei]) {
+      myoSets[ei] = myoSets[ei].map((v, mi) => {
+        const el = document.getElementById(`myo-${ei}-${mi}`);
+        return el ? el.value : v;
+      });
+    }
+  });
+  const exercises = day.exercises.map((ex, ei) => ({
+    name: ex.name,
+    weight: document.getElementById('w-'+ei).value || '',
+    reps: document.getElementById('r-'+ei).value || '',
+    myoReps: (myoSets[ei] || []).filter(v => v !== '').map(v => parseInt(v)).filter(n => !isNaN(n)),
+  }));
+  const session = {
+    dayIdx: currentDay,
+    day: day.day,
+    date: new Date().toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' }),
+    ts: Date.now(),
+    exercises,
+  };
+  const h = getHistory();
+  h.push(session);
+  setHistory(h);
+  showToast('Workout saved!');
+}
+
+// --- STREAK ---
+function renderStreak() {
+  const weeks = getWeeks();
+  const grid = document.getElementById('streak-grid');
+  grid.innerHTML = weeks.map((hit, i) => `
+    <div class="week-dot${hit?' hit':''}" onclick="toggleWeek(${i})">
+      <span class="wk-icon">${hit ? '&#9989;' : ''}</span>
+      <span class="wk-num">W${i+1}</span>
+    </div>
+  `).join('');
+  const hits = weeks.filter(Boolean).length;
+  let streak = 0;
+  for (let i = weeks.length-1; i >= 0; i--) { if (weeks[i]) streak++; else break; }
+  document.getElementById('st-hit').textContent = hits;
+  document.getElementById('st-streak').textContent = streak;
+  document.getElementById('st-pct').textContent = Math.round(hits / weeks.length * 100) + '%';
+  document.getElementById('header-streak').textContent = streak;
+}
+
+function toggleWeek(i) {
+  const w = getWeeks();
+  w[i] = !w[i];
+  setWeeks(w);
+  renderStreak();
+}
+
+// --- HISTORY ---
+function renderHistory() {
+  const area = document.getElementById('history-area');
+  const h = getHistory().slice().reverse();
+  if (!h.length) {
+    area.innerHTML = '<div class="empty-state">No sessions logged yet.<br>Complete a workout and hit Save.</div>';
+    return;
+  }
+  area.innerHTML = h.map(s => {
+    const rows = s.exercises.filter(e => e.weight || e.reps).map(e => {
+      const myoStr = e.myoReps && e.myoReps.length ? `<span class="hist-myo"> + myo: ${e.myoReps.join(', ')}</span>` : '';
+      return `<div class="hist-ex-row">
+        <span class="hist-ex-name">${e.name}</span>
+        <span class="hist-ex-data">${e.weight ? e.weight+'kg' : '—'} × ${e.reps || '—'}${myoStr}</span>
+      </div>`;
+    }).join('');
+    return `<div class="hist-card">
+      <div class="hist-top">
+        <span class="hist-day-name">${s.day}</span>
+        <span class="hist-date">${s.date}</span>
+      </div>
+      ${rows || '<div style="font-size:12px;color:var(--text3);">No data entered</div>'}
+    </div>`;
+  }).join('');
+}
+
+// --- TOAST ---
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// --- INIT ---
+buildDayTabs();
+renderExercises();
+renderStreak();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
